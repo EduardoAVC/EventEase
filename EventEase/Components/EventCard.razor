@@ -1,0 +1,29 @@
+@using EventEase
+
+@if (Event == null || string.IsNullOrWhiteSpace(Event.Name) || string.IsNullOrWhiteSpace(Event.Location) || Event.Date == default)
+{
+    <div class="alert alert-warning">Invalid event data.</div>
+}
+else
+{
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">@Event.Name</h5>
+            <h6 class="card-subtitle mb-2 text-muted">@Event.Date.ToString("MMMM dd, yyyy")</h6>
+            <p class="card-text">@Event.Description</p>
+            <p class="card-text"><small class="text-muted">@Event.Location</small></p>
+            @if (ShowDetailsLink)
+            {
+                <a href="@($"/eventdetails/{Event.Id}")" class="card-link">Details</a>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public Event? Event { get; set; }
+
+    [Parameter]
+    public bool ShowDetailsLink { get; set; }
+}

@@ -1,0 +1,42 @@
+@page "/eventdetails/{Id:int}"
+@inject EventService EventService
+
+<h3>Event Details</h3>
+
+@if (isLoading)
+{
+    <div>Loading...</div>
+}
+else if (eventDetails == null)
+{
+    <div class="alert alert-warning">Event not found.</div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@eventDetails.Name</h5>
+            <h6 class="card-subtitle mb-2 text-muted">@eventDetails.Date.ToShortDateString() - @eventDetails.Location</h6>
+            <p class="card-text">@eventDetails.Description</p>
+            <p class="card-text"><strong>Attendance:</strong> @attendanceCount</p>
+            <NavLink class="btn btn-primary" href="@($"/register/{eventDetails.Id}")">Register</NavLink>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    private Event? eventDetails;
+    private int attendanceCount;
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        eventDetails = await EventService.GetEventByIdAsync(Id);
+        if (eventDetails != null)
+        {
+            attendanceCount = await EventService.GetAttendanceCountAsync(Id);
+        }
+        isLoading = false;
+    }
+}

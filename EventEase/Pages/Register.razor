@@ -1,0 +1,62 @@
+@page "/register/{EventId:int}"
+@inject EventService EventService
+@inject NavigationManager Navigation
+@inject UserSessionService UserSession
+@using EventEase.Models
+
+<h3>Register for Event</h3>
+
+@if (eventDetails == null)
+{
+    <div class="alert alert-warning">Event not found.</div>
+}
+else
+{
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">@eventDetails.Name</h5>
+            <EditForm Model="registration" OnValidSubmit="HandleValidSubmit">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+
+                <div class="mb-3">
+                    <label>Name</label>
+                    <InputText class="form-control" @bind-Value="registration.Name" />
+                    <ValidationMessage For="@(() => registration.Name)" />
+                </div>
+                <div class="mb-3">
+                    <label>Email</label>
+                    <InputText class="form-control" @bind-Value="registration.Email" />
+                    <ValidationMessage For="@(() => registration.Email)" />
+                </div>
+                <button class="btn btn-primary" type="submit">Register</button>
+            </EditForm>
+            @if (success)
+            {
+                <div class="alert alert-success mt-3">Registration successful!</div>
+            }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public int EventId { get; set; }
+    private Event? eventDetails;
+    private RegistrationModel registration = new();
+    private bool success = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        eventDetails = await EventService.GetEventByIdAsync(EventId);
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        var result = await EventService.RegisterForEventAsync(EventId, registration);
+        if (result)
+        {
+            UserSession.RegisteredEvents.Add(EventId);
+            success = true;
+        }
+    }
+}
